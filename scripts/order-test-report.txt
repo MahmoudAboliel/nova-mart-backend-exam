@@ -1,0 +1,225 @@
+تقرير اختبار سيناريوهات الطلبات
+===============================
+وقت الاختبار: 2026-11-29T18:54:03.210Z
+عنوان الخادم: http://localhost:4000
+النتيجة الإجمالية: 14 نجح، 3 فشل، 1 تنبيه
+
+1. الاتصال بالخادم
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:01.942Z
+   استجابة GET وهمية للحصول على حالة الخادم: HTTP 404
+
+2. تحميل بيانات الاختبار
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:02.060Z
+   العميل: customer1@nova-mart.test، المتجر: 1، المتغير: 1، المخزون الأولي: 18، عدد الطلبات: 16
+
+3. تسجيل دخول العميل
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:02.568Z
+   HTTP 200
+   الرد:
+     {
+       "success": true,
+       "data": {
+         "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiZW1haWwiOiJjdXN0b21lcjFAbm92YS1tYXJ0LnRlc3QiLCJyb2xlIjoiY3VzdG9tZXIiLCJpYXQiOjE3OTU5Nzg0NDIsImV4cCI6MTc5NjU4MzI0Miwic3ViIjoiMiJ9.Vz2Q4oi3bylUZVASrRnbo7UfNt906_Xh9VeMdHXJqR8",
+         "user": {
+           "id": 2,
+           "name": "عميل نوفا 1",
+           "email": "customer1@nova-mart.test",
+           "role": "customer"
+         }
+       }
+     }
+
+4. طلب بدون رمز JWT
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:02.576Z
+   HTTP 401
+   الرد:
+     {
+       "error": "missing_token"
+     }
+
+5. طلب برمز JWT غير صالح
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:02.581Z
+   HTTP 401
+   الرد:
+     {
+       "error": "invalid_token"
+     }
+
+6. طلب بلا Idempotency-Key
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:02.930Z
+   HTTP 400
+   الرد:
+     {
+       "error": "missing idempotency key"
+     }
+
+7. بيانات طلب غير صالحة
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:02.937Z
+   HTTP 400
+   الرد:
+     {
+       "message": "store_id: Too small: expected number to be >0; shipping_id: Too small: expected number to be >0; items: Too small: expected array to have >=1 items"
+     }
+
+8. تكرار نفس المتغير داخل الطلب
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:02.977Z
+   HTTP 400
+   الرد:
+     {
+       "success": false,
+       "code": 400,
+       "message": "duplicate product"
+     }
+
+9. متغير غير موجود
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:03.003Z
+   HTTP 404
+   الرد:
+     {
+       "success": false,
+       "code": 404,
+       "message": "variant not found in store"
+     }
+
+10. كمية أكبر من المخزون
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:03.019Z
+   HTTP 400
+   الرد:
+     {
+       "success": false,
+       "code": 400,
+       "message": "quantity not valid for prduct variant: 1"
+     }
+
+11. طلب جديد بالمفتاح المكرر
+   الحالة: فشل
+   الوقت: 2026-11-29T18:54:03.073Z
+   HTTP 500
+   الرد:
+     {
+       "success": false,
+       "code": 500,
+       "message": {}
+     }
+
+12. حالة قاعدة البيانات بعد الطلب الأول
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:03.075Z
+   المخزون: 18 ← 17، عدد الطلبات: 16 ← 17
+
+13. إعادة إرسال الطلب نفسه بالمفتاح نفسه
+   الحالة: فشل
+   الوقت: 2026-11-29T18:54:03.085Z
+   HTTP 409
+   الرد:
+     {
+       "success": false,
+       "code": 409,
+       "message": "this order is failed"
+     }
+
+14. تأكد عدم تكرار المخزون والطلب
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:03.088Z
+   المخزون بعد التكرار: 17، عدد الطلبات بعد التكرار: 17
+
+15. إعادة إرسال الطلب للمرة الثالثة
+   الحالة: فشل
+   الوقت: 2026-11-29T18:54:03.096Z
+   HTTP 409
+   الرد:
+     {
+       "success": false,
+       "code": 409,
+       "message": "this order is failed"
+     }
+
+16. حالة فاشلة تحفظ في مفتاح التكرار
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:03.111Z
+   HTTP 400
+   الرد:
+     {
+       "success": false,
+       "code": 400,
+       "message": "quantity not valid for prduct variant: 1"
+     }
+
+17. إعادة استخدام مفتاح حالة فاشلة
+   الحالة: نجح
+   الوقت: 2026-11-29T18:54:03.119Z
+   HTTP 409
+   الرد:
+     {
+       "success": false,
+       "code": 409,
+       "message": "this order is failed"
+     }
+
+18. إرسال الطلب نفسه بالتزامن
+   الحالة: تنبيه
+   الوقت: 2026-11-29T18:54:03.209Z
+   الاستجابتان: HTTP 201 و HTTP 200
+   الرد الأول:
+     {
+       "success": true,
+       "code": 201,
+       "data": {
+         "paymentResult": {
+           "status": "complete",
+           "provider_reference": "demo-provider"
+         },
+         "store_id": 1,
+         "shipping_id": 1,
+         "total": 35.9875,
+         "discount": 1,
+         "calcTax": 1.2375,
+         "shipping_inputs": 10,
+         "currency": "SAR",
+         "items": [
+           {
+             "variant_id": 1,
+             "quantity": 1,
+             "totalItem": 0,
+             "unit_price": 25
+           }
+         ]
+       }
+     }
+   الرد الثاني:
+     {
+       "success": true,
+       "code": 200,
+       "data": {
+         "order": {
+           "id": 18,
+           "store_id": 1,
+           "shipping_id": 1,
+           "status": "Paid",
+           "currency": "SAR",
+           "total_amount": 35.9875,
+           "discount": 1,
+           "tax": 1.2375,
+           "shipping_inputs": 10,
+           "items": [
+             {
+               "variant_id": 1,
+               "quantity": 1,
+               "total": 0,
+               "unit_price": 25
+             }
+           ]
+         }
+       }
+     }
+
