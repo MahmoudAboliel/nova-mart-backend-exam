@@ -1,0 +1,75 @@
+تقرير اختبار التزامن وإعادة الطلب
+التاريخ: 2026-11-30T03:40:01.123Z
+الخادم: http://localhost:4000
+الحساب: customer1@nova-mart.test
+
+جهزت منتجًا مؤقتًا بمخزون قطعة واحدة (variant 11).
+تسجيل الدخول: نجح (customer1@nova-mart.test).
+
+الحالة 1: طلبان متزامنان على آخر قطعة، بمفتاحين مختلفين
+الطلب 1 - المفتاح oversell-1796010001122-vwkyq-a - HTTP 201
+{
+  "success": true,
+  "code": 201,
+  "data": {
+    "paymentResult": {
+      "status": "complete",
+      "provider_reference": "concurrency-test"
+    },
+    "store_id": 1,
+    "shipping_id": 1,
+    "total": 20.395,
+    "discount": 1,
+    "calcTax": 0.49500000000000005,
+    "shipping_inputs": 10,
+    "currency": "SAR",
+    "items": [
+      {
+        "variant_id": 11,
+        "quantity": 1,
+        "totalItem": 0,
+        "unit_price": 10
+      }
+    ]
+  }
+}
+الطلب 2 - المفتاح oversell-1796010001122-vwkyq-b - HTTP 400
+{
+  "success": false,
+  "code": 400,
+  "message": "quantity not valid for prduct variant: 11"
+}
+بعد التزامن: الطلبات المسجلة=1، الكمية المباعة=1، المخزون المتبقي=0.
+فحص منع البيع الزائد: PASS (لا يزيد الطلب المسجل عن قطعة واحدة).
+
+الحالة 2: إعادة الطلب بالمفتاح نفسه (oversell-1796010001122-vwkyq-a)
+المتوقع HTTP 200؛ الفعلي HTTP 200.
+{
+  "success": true,
+  "code": 200,
+  "data": {
+    "order": {
+      "id": 19,
+      "store_id": 1,
+      "shipping_id": 1,
+      "status": "Paid",
+      "currency": "SAR",
+      "total_amount": 20.395,
+      "discount": 1,
+      "tax": 0.495,
+      "shipping_inputs": 10,
+      "items": [
+        {
+          "variant_id": 11,
+          "quantity": 1,
+          "total": 0,
+          "unit_price": 10
+        }
+      ]
+    }
+  }
+}
+فحص عدم تكرار الطلب أو خصم المخزون: PASS.
+تنظيف بيانات الاختبار المؤقتة: تم.
+
+النتيجة النهائية: PASS
